@@ -203,4 +203,657 @@
     .checkbox-row {
       display: flex;
       align-items: center;
-      
+      gap: 8px;
+      margin: 10px 0 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:active {
+      background: var(--accent-hover);
+      transform: scale(0.99);
+    }
+
+    .btn-secondary {
+      background: var(--card-light);
+      color: var(--text);
+      font-size: 0.85rem;
+      padding: 9px 12px;
+      width: auto;
+    }
+
+    .btn-danger {
+      background: transparent;
+      border: 1px solid var(--red);
+      color: var(--red);
+      font-size: 0.82rem;
+      padding: 8px 12px;
+      width: auto;
+    }
+
+    .alert {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .alert.error {
+      display: block;
+      background: var(--red-bg);
+      color: #fca5a5;
+      border: 1px solid var(--red);
+    }
+
+    .alert.success {
+      display: block;
+      background: var(--green-bg);
+      color: #6ee7b7;
+      border: 1px solid var(--green);
+    }
+
+    .month-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .month-card:hover {
+      border-color: var(--accent);
+    }
+
+    .month-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .month-title {
+      font-weight: 700;
+      font-size: 1rem;
+      text-transform: capitalize;
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge.ok {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .badge.bad {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .badge.neutral {
+      background: var(--card-light);
+      color: var(--muted);
+    }
+
+    .month-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .month-stats .m-val {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .month-stats .m-lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .history-toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .history-toolbar select {
+      flex: 1;
+      padding: 9px 10px;
+      font-size: 0.9rem;
+    }
+
+    .entry-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .entry-info {
+      flex: 1;
+    }
+
+    .entry-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .entry-date {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .entry-details {
+      font-size: 0.88rem;
+    }
+
+    .entry-avg {
+      text-align: right;
+      min-width: 72px;
+    }
+
+    .entry-avg strong {
+      display: block;
+      font-size: 1.05rem;
+    }
+
+    .entry-avg.ok strong { color: var(--green); }
+    .entry-avg.bad strong { color: var(--red); }
+
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.1rem;
+      padding: 6px;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      color: var(--red);
+    }
+
+    .actions-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 16px;
+      font-size: 0.9rem;
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+    }
+
+    .helper-text {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⛽ FuelTrack</h1>
+      <p>Controle de média (km/L) por tanque cheio</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('registrar')">Registrar</button>
+      <button class="tab-btn" onclick="switchTab('mensal')">Resumo Mensal</button>
+      <button class="tab-btn" onclick="switchTab('historico')">Histórico</button>
+    </div>
+
+    <!-- ABA 1: REGISTRAR -->
+    <div id="tab-registrar" class="tab-content active">
+      <div class="stats-grid">
+        <div class="stat-card" id="card-geral">
+          <div class="label">Média Geral</div>
+          <div class="value" id="val-geral">-- km/L</div>
+        </div>
+        <div class="stat-card" id="card-ultima">
+          <div class="label">Última Média</div>
+          <div class="value" id="val-ultima">-- km/L</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="goal-row">
+          <label for="meta-input">Meta de comissão (km/L)</label>
+          <div class="goal-input-wrap">
+            <input type="number" id="meta-input" step="0.1" min="0" placeholder="11.5">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="alert-box" class="alert"></div>
+        <form id="fuel-form">
+          <div class="form-group">
+            <label for="date-input">Data do Abastecimento</label>
+            <input type="date" id="date-input" required>
+          </div>
+          <div class="form-group">
+            <label for="odo-input">Odômetro atual (km)</label>
+            <input type="number" id="odo-input" step="0.1" min="0" placeholder="Ex: 52340" required>
+            <div class="helper-text" id="last-odo-hint">Nenhum registro anterior ainda.</div>
+          </div>
+          <div class="form-group">
+            <label for="liters-input">Litros abastecidos (tanque cheio)</label>
+            <input type="number" id="liters-input" step="0.01" min="0" placeholder="Ex: 38.5">
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="is-zero">
+            <span>Marcar como <strong>Marco Zero</strong> (apenas registrar km inicial)</span>
+          </label>
+          <button type="submit" class="btn">Salvar Abastecimento</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ABA 2: RESUMO MENSAL -->
+    <div id="tab-mensal" class="tab-content">
+      <div id="monthly-list"></div>
+    </div>
+
+    <!-- ABA 3: HISTÓRICO -->
+    <div id="tab-historico" class="tab-content">
+      <div class="history-toolbar">
+        <select id="month-filter" onchange="renderHistory()">
+          <option value="all">Todos os meses</option>
+        </select>
+        <button class="btn btn-secondary" id="clear-filter-btn" style="display:none;" onclick="clearFilter()">Limpar</button>
+      </div>
+      <div id="history-list"></div>
+      <div class="actions-footer">
+        <button class="btn btn-secondary" onclick="exportCSV()">📥 Exportar CSV</button>
+        <button class="btn btn-danger" onclick="clearAllData()">Limpar tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'fueltrack_entries_v1';
+    const GOAL_KEY = 'fueltrack_goal_v1';
+
+    let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let goal = parseFloat(localStorage.getItem(GOAL_KEY) || '11.5');
+
+    const dateInput = document.getElementById('date-input');
+    const odoInput = document.getElementById('odo-input');
+    const litersInput = document.getElementById('liters-input');
+    const isZeroInput = document.getElementById('is-zero');
+    const metaInput = document.getElementById('meta-input');
+    const alertBox = document.getElementById('alert-box');
+
+    function setTodayDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      dateInput.value = `${y}-${m}-${d}`;
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return '--';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getMonthKey(iso) {
+      return iso ? iso.slice(0, 7) : '';
+    }
+
+    function getMonthLabel(monthKey) {
+      const [y, m] = monthKey.split('-');
+      const date = new Date(Number(y), Number(m) - 1, 1);
+      return date.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    }
+
+    function showAlert(msg, type = 'error') {
+      alertBox.textContent = msg;
+      alertBox.className = `alert ${type}`;
+      setTimeout(() => { alertBox.className = 'alert'; }, 4000);
+    }
+
+    function saveData() {
+      entries.sort((a, b) => a.odometer - b.odometer);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function calculateRecords() {
+      const sorted = [...entries].sort((a, b) => a.odometer - b.odometer);
+      const computed = [];
+      let prevFullOdo = null;
+
+      for (const item of sorted) {
+        if (item.isZero || prevFullOdo === null) {
+          computed.push({
+            ...item,
+            kmDriven: 0,
+            avg: null,
+            isBase: true
+          });
+          prevFullOdo = item.odometer;
+        } else {
+          const kmDriven = Number((item.odometer - prevFullOdo).toFixed(1));
+          const avg = item.liters > 0 ? kmDriven / item.liters : null;
+          computed.push({
+            ...item,
+            kmDriven,
+            avg,
+            isBase: false
+          });
+          prevFullOdo = item.odometer;
+        }
+      }
+      return computed;
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      const idx = { registrar: 0, mensal: 1, historico: 2 }[name];
+      document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+      document.getElementById(`tab-${name}`).classList.add('active');
+      renderAll();
+    }
+
+    function renderSummaryCards(computed) {
+      const valid = computed.filter(r => !r.isBase && r.avg !== null);
+      const totalKm = valid.reduce((s, r) => s + r.kmDriven, 0);
+      const totalLiters = valid.reduce((s, r) => s + r.liters, 0);
+      const generalAvg = totalLiters > 0 ? totalKm / totalLiters : null;
+      const lastAvg = valid.length > 0 ? valid[valid.length - 1].avg : null;
+
+      const cardGeral = document.getElementById('card-geral');
+      const valGeral = document.getElementById('val-geral');
+      const cardUltima = document.getElementById('card-ultima');
+      const valUltima = document.getElementById('val-ultima');
+
+      if (generalAvg !== null) {
+        valGeral.textContent = `${generalAvg.toFixed(2).replace('.', ',')} km/L`;
+        cardGeral.className = `stat-card ${generalAvg >= goal ? 'ok' : 'bad'}`;
+      } else {
+        valGeral.textContent = '-- km/L';
+        cardGeral.className = 'stat-card';
+      }
+
+      if (lastAvg !== null) {
+        valUltima.textContent = `${lastAvg.toFixed(2).replace('.', ',')} km/L`;
+        cardUltima.className = `stat-card ${lastAvg >= goal ? 'ok' : 'bad'}`;
+      } else {
+        valUltima.textContent = '-- km/L';
+        cardUltima.className = 'stat-card';
+      }
+
+      const hint = document.getElementById('last-odo-hint');
+      if (computed.length === 0) {
+        hint.textContent = '1º registro: será salvo como Marco Zero automático.';
+        isZeroInput.checked = true;
+      } else {
+        const last = computed[computed.length - 1];
+        hint.textContent = `Último odômetro: ${last.odometer.toLocaleString('pt-BR')} km (${formatDateBR(last.date)})`;
+      }
+    }
+
+    function renderMonthly(computed) {
+      const container = document.getElementById('monthly-list');
+      const groups = {};
+
+      for (const r of computed) {
+        const key = getMonthKey(r.date);
+        if (!key) continue;
+        if (!groups[key]) groups[key] = { km: 0, liters: 0, count: 0 };
+        if (!r.isBase) {
+          groups[key].km += r.kmDriven;
+          groups[key].liters += r.liters;
+          groups[key].count += 1;
+        }
+      }
+
+      const keys = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+      if (keys.length === 0) {
+        container.innerHTML = '<div class="empty-state">Registre abastecimentos para ver o resumo por mês.</div>';
+        return;
+      }
+
+      container.innerHTML = keys.map(key => {
+        const g = groups[key];
+        const avg = g.liters > 0 ? g.km / g.liters : null;
+        const ok = avg !== null && avg >= goal;
+        const badge = avg === null
+          ? '<span class="badge neutral">Só marco zero</span>'
+          : ok
+            ? '<span class="badge ok">Meta batida</span>'
+            : '<span class="badge bad">Abaixo da meta</span>';
+
+        return `
+          <div class="month-card" onclick="openMonthInHistory('${key}')">
+            <div class="month-header">
+              <div class="month-title">${getMonthLabel(key)}</div>
+              ${badge}
+            </div>
+            <div class="month-stats">
+              <div>
+                <div class="m-val" style="color:${avg === null ? 'inherit' : ok ? 'var(--green)' : 'var(--red)'}">
+                  ${avg !== null ? avg.toFixed(2).replace('.', ',') : '--'}
+                </div>
+                <div class="m-lbl">km/L</div>
+              </div>
+              <div>
+                <div class="m-val">${g.km.toFixed(0)}</div>
+                <div class="m-lbl">km rodados</div>
+              </div>
+              <div>
+                <div class="m-val">${g.liters.toFixed(1).replace('.', ',')}</div>
+                <div class="m-lbl">litros (${g.count}x)</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openMonthInHistory(monthKey) {
+      updateFilterOptions(calculateRecords());
+      document.getElementById('month-filter').value = monthKey;
+      switchTab('historico');
+    }
+
+    function clearFilter() {
+      document.getElementById('month-filter').value = 'all';
+      renderHistory();
+    }
+
+    function updateFilterOptions(computed) {
+      const select = document.getElementById('month-filter');
+      const current = select.value;
+      const keys = [...new Set(computed.map(r => getMonthKey(r.date)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+      select.innerHTML = '<option value="all">Todos os meses</option>' +
+        keys.map(k => `<option value="${k}">${getMonthLabel(k)}</option>`).join('');
+      if (keys.includes(current)) select.value = current;
+    }
+
+    function renderHistory() {
+      const computed = calculateRecords();
+      const filter = document.getElementById('month-filter').value;
+      document.getElementById('clear-filter-btn').style.display = filter === 'all' ? 'none' : 'inline-block';
+
+      const filtered = computed
+        .filter(r => filter === 'all' || getMonthKey(r.date) === filter)
+        .sort((a, b) => b.odometer - a.odometer);
+
+      const container = document.getElementById('history-list');
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty-state">Nenhum abastecimento encontrado.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const avgClass = r.isBase ? '' : (r.avg >= goal ? 'ok' : 'bad');
+        const avgText = r.isBase ? 'Marco 0' : `${r.avg.toFixed(2).replace('.', ',')} km/L`;
+        const details = r.isBase
+          ? `Odômetro inicial: <strong>${r.odometer.toLocaleString('pt-BR')} km</strong>`
+          : `<strong>${r.odometer.toLocaleString('pt-BR')} km</strong> (+${r.kmDriven.toFixed(0)} km) • ${r.liters.toFixed(2).replace('.', ',')} L`;
+
+        return `
+          <div class="entry-item">
+            <div class="entry-info">
+              <div class="entry-top">
+                <span class="entry-date">${formatDateBR(r.date)}</span>
+              </div>
+              <div class="entry-details">${details}</div>
+            </div>
+            <div class="entry-avg ${avgClass}">
+              <strong>${avgText}</strong>
+            </div>
+            <button class="delete-btn" title="Excluir" onclick="deleteEntry('${r.id}')">🗑️</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteEntry(id) {
+      if (!confirm('Deseja excluir este registro?')) return;
+      entries = entries.filter(e => e.id !== id);
+      saveData();
+      renderAll();
+    }
+
+    function clearAllData() {
+      if (!confirm('Apagar TODOS os abastecimentos salvos?')) return;
+      entries = [];
+      saveData();
+      renderAll();
+    }
+
+    function exportCSV() {
+      const computed = calculateRecords();
+      if (computed.length === 0) {
+        alert('Não há dados para exportar.');
+        return;
+      }
+      const header = 'Data,Odometro_km,Km_Rodados,Litros,Media_km_L,Tipo\n';
+      const rows = computed.map(r => {
+        const avg = r.avg !== null ? r.avg.toFixed(2) : '';
+        const tipo = r.isBase ? 'Marco Zero' : 'Abastecimento';
+        return `${formatDateBR(r.date)},${r.odometer},${r.kmDriven},${r.liters || 0},${avg},${tipo}`;
+      }).join('\n');
+
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'fueltrack_historico.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      const computed = calculateRecords();
+      updateFilterOptions(computed);
+      renderSummaryCards(computed);
+      renderMonthly(computed);
+      renderHistory();
+    }
+
+    metaInput.value = goal;
+    metaInput.addEventListener('change', () => {
+      const val = parseFloat(metaInput.value);
+      if (!isNaN(val) && val > 0) {
+        goal = val;
+        localStorage.setItem(GOAL_KEY, String(goal));
+        renderAll();
+      }
+    });
+
+    document.getElementById('fuel-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const date = dateInput.value;
+      const odometer = parseFloat(odoInput.value);
+      const isZero = isZeroInput.checked || entries.length === 0;
+      const liters = isZero ? 0 : parseFloat(litersInput.value);
+
+      if (!date || isNaN(odometer) || odometer <= 0) {
+        showAlert('Preencha a data e um odômetro válido.');
+        return;
+      }
+      if (!isZero && (isNaN(liters) || liters <= 0)) {
+        showAlert('Informe a quantidade de litros abastecidos.');
+        return;
+      }
+      if (entries.some(item => item.odometer === odometer)) {
+        showAlert('Já existe um registro com esse mesmo odômetro.');
+        return;
+      }
+
+      entries.push({
+        id: String(Date.now()),
+        date,
+        odometer,
+        liters,
+        isZero
+      });
+
+      saveData();
+      odoInput.value = '';
+      litersInput.value = '';
+      isZeroInput.checked = false;
+      showAlert(isZero ? 'Marco zero registrado!' : 'Abastecimento salvo!', 'success');
+      renderAll();
+    });
+
+    setTodayDate();
+    renderAll();
+  </script>
+</body>
+</html>
