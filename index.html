@@ -109,16 +109,22 @@
     }
 
     .stat-card .label {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
 
     .stat-card .value {
-      font-size: 1.5rem;
+      font-size: 1.4rem;
       font-weight: 700;
       margin-top: 4px;
+    }
+
+    .stat-card .sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     .stat-card.ok {
@@ -159,12 +165,6 @@
       color: var(--muted);
     }
 
-    .goal-input-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
     .goal-input-wrap input {
       width: 75px;
       padding: 6px 8px;
@@ -174,6 +174,12 @@
 
     .form-group {
       margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
     .form-group label {
@@ -291,7 +297,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .month-title {
@@ -333,13 +339,28 @@
     }
 
     .month-stats .m-val {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
     }
 
     .month-stats .m-lbl {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--muted);
+    }
+
+    .month-cost-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .month-cost-bar strong {
+      color: var(--text);
     }
 
     .history-toolbar {
@@ -385,17 +406,28 @@
     }
 
     .entry-details {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+    }
+
+    .entry-price {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
     }
 
     .entry-avg {
       text-align: right;
-      min-width: 72px;
+      min-width: 78px;
     }
 
     .entry-avg strong {
       display: block;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
+    }
+
+    .entry-avg span {
+      font-size: 0.72rem;
+      color: var(--muted);
     }
 
     .entry-avg.ok strong { color: var(--green); }
@@ -435,7 +467,7 @@
     .helper-text {
       font-size: 0.78rem;
       color: var(--muted);
-      margin-top: 6px;
+      margin-top: 5px;
     }
   </style>
 </head>
@@ -443,7 +475,7 @@
   <div class="container">
     <header>
       <h1>⛽ FuelTrack</h1>
-      <p>Controle de média (km/L) por tanque cheio</p>
+      <p>Média (km/L) e controle de gastos por tanque cheio</p>
     </header>
 
     <div class="tabs">
@@ -458,10 +490,12 @@
         <div class="stat-card" id="card-geral">
           <div class="label">Média Geral</div>
           <div class="value" id="val-geral">-- km/L</div>
+          <div class="sub" id="sub-geral">Custo/km: --</div>
         </div>
         <div class="stat-card" id="card-ultima">
           <div class="label">Última Média</div>
           <div class="value" id="val-ultima">-- km/L</div>
+          <div class="sub" id="sub-ultima">Preço/L: --</div>
         </div>
       </div>
 
@@ -486,10 +520,17 @@
             <input type="number" id="odo-input" step="0.1" min="0" placeholder="Ex: 52340" required>
             <div class="helper-text" id="last-odo-hint">Nenhum registro anterior ainda.</div>
           </div>
-          <div class="form-group">
-            <label for="liters-input">Litros abastecidos (tanque cheio)</label>
-            <input type="number" id="liters-input" step="0.01" min="0" placeholder="Ex: 38.5">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="liters-input">Litros (tanque cheio)</label>
+              <input type="number" id="liters-input" step="0.01" min="0" placeholder="Ex: 38.5">
+            </div>
+            <div class="form-group">
+              <label for="total-input">Valor total (R$) opc.</label>
+              <input type="number" id="total-input" step="0.01" min="0" placeholder="Ex: 225.00">
+            </div>
           </div>
+          <div class="helper-text" id="price-per-liter-preview" style="margin-bottom: 6px;"></div>
           <label class="checkbox-row">
             <input type="checkbox" id="is-zero">
             <span>Marcar como <strong>Marco Zero</strong> (apenas registrar km inicial)</span>
@@ -530,9 +571,11 @@
     const dateInput = document.getElementById('date-input');
     const odoInput = document.getElementById('odo-input');
     const litersInput = document.getElementById('liters-input');
+    const totalInput = document.getElementById('total-input');
     const isZeroInput = document.getElementById('is-zero');
     const metaInput = document.getElementById('meta-input');
     const alertBox = document.getElementById('alert-box');
+    const previewEl = document.getElementById('price-per-liter-preview');
 
     function setTodayDate() {
       const now = new Date();
@@ -546,6 +589,11 @@
       if (!iso) return '--';
       const [y, m, d] = iso.split('-');
       return `${d}/${m}/${y}`;
+    }
+
+    function formatBRL(val) {
+      if (val === null || val === undefined || isNaN(val)) return '--';
+      return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
     function getMonthKey(iso) {
@@ -564,6 +612,19 @@
       setTimeout(() => { alertBox.className = 'alert'; }, 4000);
     }
 
+    function updatePricePreview() {
+      const liters = parseFloat(litersInput.value);
+      const total = parseFloat(totalInput.value);
+      if (liters > 0 && total > 0) {
+        previewEl.textContent = `Preço por litro: ${formatBRL(total / liters)}/L`;
+      } else {
+        previewEl.textContent = '';
+      }
+    }
+
+    litersInput.addEventListener('input', updatePricePreview);
+    totalInput.addEventListener('input', updatePricePreview);
+
     function saveData() {
       entries.sort((a, b) => a.odometer - b.odometer);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
@@ -575,21 +636,30 @@
       let prevFullOdo = null;
 
       for (const item of sorted) {
+        const total = typeof item.total === 'number' && !isNaN(item.total) ? item.total : 0;
         if (item.isZero || prevFullOdo === null) {
           computed.push({
             ...item,
+            total,
             kmDriven: 0,
             avg: null,
+            pricePerLiter: null,
+            costPerKm: null,
             isBase: true
           });
           prevFullOdo = item.odometer;
         } else {
           const kmDriven = Number((item.odometer - prevFullOdo).toFixed(1));
           const avg = item.liters > 0 ? kmDriven / item.liters : null;
+          const pricePerLiter = total > 0 && item.liters > 0 ? total / item.liters : null;
+          const costPerKm = total > 0 && kmDriven > 0 ? total / kmDriven : null;
           computed.push({
             ...item,
+            total,
             kmDriven,
             avg,
+            pricePerLiter,
+            costPerKm,
             isBase: false
           });
           prevFullOdo = item.odometer;
@@ -611,13 +681,20 @@
       const valid = computed.filter(r => !r.isBase && r.avg !== null);
       const totalKm = valid.reduce((s, r) => s + r.kmDriven, 0);
       const totalLiters = valid.reduce((s, r) => s + r.liters, 0);
+      const validWithCost = valid.filter(r => r.total > 0);
+      const totalCost = validWithCost.reduce((s, r) => s + r.total, 0);
+      const totalKmWithCost = validWithCost.reduce((s, r) => s + r.kmDriven, 0);
+
       const generalAvg = totalLiters > 0 ? totalKm / totalLiters : null;
-      const lastAvg = valid.length > 0 ? valid[valid.length - 1].avg : null;
+      const generalCostPerKm = totalKmWithCost > 0 ? totalCost / totalKmWithCost : null;
+      const lastValid = valid.length > 0 ? valid[valid.length - 1] : null;
 
       const cardGeral = document.getElementById('card-geral');
       const valGeral = document.getElementById('val-geral');
+      const subGeral = document.getElementById('sub-geral');
       const cardUltima = document.getElementById('card-ultima');
       const valUltima = document.getElementById('val-ultima');
+      const subUltima = document.getElementById('sub-ultima');
 
       if (generalAvg !== null) {
         valGeral.textContent = `${generalAvg.toFixed(2).replace('.', ',')} km/L`;
@@ -626,13 +703,16 @@
         valGeral.textContent = '-- km/L';
         cardGeral.className = 'stat-card';
       }
+      subGeral.textContent = generalCostPerKm !== null ? `Custo/km: ${formatBRL(generalCostPerKm)}` : 'Custo/km: --';
 
-      if (lastAvg !== null) {
-        valUltima.textContent = `${lastAvg.toFixed(2).replace('.', ',')} km/L`;
-        cardUltima.className = `stat-card ${lastAvg >= goal ? 'ok' : 'bad'}`;
+      if (lastValid !== null) {
+        valUltima.textContent = `${lastValid.avg.toFixed(2).replace('.', ',')} km/L`;
+        cardUltima.className = `stat-card ${lastValid.avg >= goal ? 'ok' : 'bad'}`;
+        subUltima.textContent = lastValid.pricePerLiter !== null ? `Preço/L: ${formatBRL(lastValid.pricePerLiter)}` : 'Preço/L: --';
       } else {
         valUltima.textContent = '-- km/L';
         cardUltima.className = 'stat-card';
+        subUltima.textContent = 'Preço/L: --';
       }
 
       const hint = document.getElementById('last-odo-hint');
@@ -652,11 +732,15 @@
       for (const r of computed) {
         const key = getMonthKey(r.date);
         if (!key) continue;
-        if (!groups[key]) groups[key] = { km: 0, liters: 0, count: 0 };
+        if (!groups[key]) groups[key] = { km: 0, liters: 0, cost: 0, kmWithCost: 0, count: 0 };
         if (!r.isBase) {
           groups[key].km += r.kmDriven;
           groups[key].liters += r.liters;
           groups[key].count += 1;
+          if (r.total > 0) {
+            groups[key].cost += r.total;
+            groups[key].kmWithCost += r.kmDriven;
+          }
         }
       }
 
@@ -670,11 +754,19 @@
         const g = groups[key];
         const avg = g.liters > 0 ? g.km / g.liters : null;
         const ok = avg !== null && avg >= goal;
+        const costPerKm = g.kmWithCost > 0 ? g.cost / g.kmWithCost : null;
         const badge = avg === null
           ? '<span class="badge neutral">Só marco zero</span>'
           : ok
             ? '<span class="badge ok">Meta batida</span>'
             : '<span class="badge bad">Abaixo da meta</span>';
+
+        const costRow = g.cost > 0
+          ? `<div class="month-cost-bar">
+               <span>Total gasto: <strong>${formatBRL(g.cost)}</strong></span>
+               <span>Custo/km: <strong>${costPerKm !== null ? formatBRL(costPerKm) : '--'}</strong></span>
+             </div>`
+          : '';
 
         return `
           <div class="month-card" onclick="openMonthInHistory('${key}')">
@@ -698,6 +790,7 @@
                 <div class="m-lbl">litros (${g.count}x)</div>
               </div>
             </div>
+            ${costRow}
           </div>
         `;
       }).join('');
@@ -741,9 +834,13 @@
       container.innerHTML = filtered.map(r => {
         const avgClass = r.isBase ? '' : (r.avg >= goal ? 'ok' : 'bad');
         const avgText = r.isBase ? 'Marco 0' : `${r.avg.toFixed(2).replace('.', ',')} km/L`;
+        const costSub = r.costPerKm !== null ? `${formatBRL(r.costPerKm)}/km` : '';
         const details = r.isBase
           ? `Odômetro inicial: <strong>${r.odometer.toLocaleString('pt-BR')} km</strong>`
           : `<strong>${r.odometer.toLocaleString('pt-BR')} km</strong> (+${r.kmDriven.toFixed(0)} km) • ${r.liters.toFixed(2).replace('.', ',')} L`;
+        const priceLine = !r.isBase && r.total > 0
+          ? `<div class="entry-price">${formatBRL(r.total)} (${formatBRL(r.pricePerLiter)}/L)</div>`
+          : '';
 
         return `
           <div class="entry-item">
@@ -752,9 +849,11 @@
                 <span class="entry-date">${formatDateBR(r.date)}</span>
               </div>
               <div class="entry-details">${details}</div>
+              ${priceLine}
             </div>
             <div class="entry-avg ${avgClass}">
               <strong>${avgText}</strong>
+              ${costSub ? `<span>${costSub}</span>` : ''}
             </div>
             <button class="delete-btn" title="Excluir" onclick="deleteEntry('${r.id}')">🗑️</button>
           </div>
@@ -782,11 +881,14 @@
         alert('Não há dados para exportar.');
         return;
       }
-      const header = 'Data,Odometro_km,Km_Rodados,Litros,Media_km_L,Tipo\n';
+      const header = 'Data,Odometro_km,Km_Rodados,Litros,Valor_Total_R$,Preco_Litro_R$,Custo_km_R$,Media_km_L,Tipo\n';
       const rows = computed.map(r => {
         const avg = r.avg !== null ? r.avg.toFixed(2) : '';
+        const total = r.total > 0 ? r.total.toFixed(2) : '';
+        const ppl = r.pricePerLiter !== null ? r.pricePerLiter.toFixed(2) : '';
+        const cpk = r.costPerKm !== null ? r.costPerKm.toFixed(2) : '';
         const tipo = r.isBase ? 'Marco Zero' : 'Abastecimento';
-        return `${formatDateBR(r.date)},${r.odometer},${r.kmDriven},${r.liters || 0},${avg},${tipo}`;
+        return `${formatDateBR(r.date)},${r.odometer},${r.kmDriven},${r.liters || 0},${total},${ppl},${cpk},${avg},${tipo}`;
       }).join('\n');
 
       const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
@@ -822,6 +924,7 @@
       const odometer = parseFloat(odoInput.value);
       const isZero = isZeroInput.checked || entries.length === 0;
       const liters = isZero ? 0 : parseFloat(litersInput.value);
+      const totalVal = isZero ? 0 : (parseFloat(totalInput.value) || 0);
 
       if (!date || isNaN(odometer) || odometer <= 0) {
         showAlert('Preencha a data e um odômetro válido.');
@@ -841,12 +944,15 @@
         date,
         odometer,
         liters,
+        total: totalVal,
         isZero
       });
 
       saveData();
       odoInput.value = '';
       litersInput.value = '';
+      totalInput.value = '';
+      previewEl.textContent = '';
       isZeroInput.checked = false;
       showAlert(isZero ? 'Marco zero registrado!' : 'Abastecimento salvo!', 'success');
       renderAll();
